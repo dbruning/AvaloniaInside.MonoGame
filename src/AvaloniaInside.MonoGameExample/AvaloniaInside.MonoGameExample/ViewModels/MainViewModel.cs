@@ -1,11 +1,52 @@
-﻿using Avalonia.Controls.Converters;
+﻿using System.Windows.Input;
+using Avalonia.Controls.Converters;
 using Microsoft.Xna.Framework;
+using ReactiveUI;
 
 namespace AvaloniaInside.MonoGameExample.ViewModels;
 
 public class MainViewModel : ViewModelBase
 {
+	private bool _expanded;
+	private double _gameWidth = 150;
+	private double _gameHeight = 150;
+
 	public TestGame1 CurrentGame { get; set; } = new TestGame1();
+
+	public double GameWidth
+	{
+		get => _gameWidth;
+		set => this.RaiseAndSetIfChanged(ref _gameWidth, value);
+	}
+
+	public double GameHeight
+	{
+		get => _gameHeight;
+		set => this.RaiseAndSetIfChanged(ref _gameHeight, value);
+	}
+
+	public string ExpandButtonText => _expanded ? "Shrink to 150×150" : "Expand to 600×400";
+
+	public ICommand ToggleSizeCommand { get; }
+
+	public MainViewModel()
+	{
+		ToggleSizeCommand = ReactiveCommand.Create(() =>
+		{
+			_expanded = !_expanded;
+			if (_expanded)
+			{
+				GameWidth = 600;
+				GameHeight = 400;
+			}
+			else
+			{
+				GameWidth = 150;
+				GameHeight = 150;
+			}
+			this.RaisePropertyChanged(nameof(ExpandButtonText));
+		});
+	}
 
 	public Avalonia.Media.Color DiffuseColor
 	{

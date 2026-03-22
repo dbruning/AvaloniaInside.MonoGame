@@ -15,9 +15,24 @@
 	</Design.DataContext>
 
 	<Grid ColumnDefinitions="*, 200">
-		<monoGame:MonoGameControl Game="{Binding CurrentGame}" />
-		<StackPanel Grid.Column="1" Orientation="Vertical">
-			<TextBlock Text="Diffuse Color"></TextBlock>
+		<!-- BUG DEMO: The MonoGameControl starts at 150x150.
+		     Click "Expand" to resize it to fill the available space.
+		     EXPECTED: The game should re-render at the new size.
+		     ACTUAL (bug): The game stays rendered at 150x150, stretched/distorted. -->
+		<Grid>
+			<monoGame:MonoGameControl Game="{Binding CurrentGame}"
+			                         Width="{Binding GameWidth}"
+			                         Height="{Binding GameHeight}"
+			                         HorizontalAlignment="Left"
+			                         VerticalAlignment="Top" />
+		</Grid>
+		<StackPanel Grid.Column="1" Orientation="Vertical" Spacing="8" Margin="8">
+			<TextBlock Text="Resize Bug Demo" FontWeight="Bold" FontSize="14" />
+			<TextBlock Text="The game starts at 150×150. Click Expand to resize. The backbuffer should resize too, but it doesn't — the game stays rendered at 150×150, stretched into the larger area."
+			           TextWrapping="Wrap" FontSize="11" Opacity="0.7" />
+			<Button Content="{Binding ExpandButtonText}" Command="{Binding ToggleSizeCommand}" />
+
+			<TextBlock Text="Diffuse Color" Margin="0,16,0,0"></TextBlock>
 			<ColorPicker Color="{Binding DiffuseColor}" ColorModel="Rgba" IsAlphaEnabled="False"></ColorPicker>
 
 			<TextBlock Text="Specular Color"></TextBlock>

@@ -92,12 +92,24 @@ public sealed class MonoGameControl : Control
 			return;
 		}
 
+		// Ensure backbuffer matches current layout size.
+		// ArrangeOverride calls ResetDevice, but on DesktopGL the OpenGL context
+		// isn't current during Avalonia's layout pass, so device.Reset() fails
+		// silently. Re-check here where the GL context IS current.
+		var boundsSize = Bounds.Size;
+		var targetWidth = Math.Max(1, (int)Math.Ceiling(boundsSize.Width));
+		var targetHeight = Math.Max(1, (int)Math.Ceiling(boundsSize.Height));
+		if (_bitmap.PixelSize.Width != targetWidth || _bitmap.PixelSize.Height != targetHeight)
+		{
+			ResetDevice(device, boundsSize);
+		}
+
 		// Execute a frame
 		RunFrame(game);
 		// Capture the executed frame into the bitmap
 		CaptureFrame(device, _bitmap);
 		// Flush the bitmap to context
-		context.DrawImage(_bitmap, new Rect(_bitmap.Size), Bounds);
+		context.DrawImage(_bitmap, new Rect(_bitmap.Size), new Rect(boundsSize));
 	}
 
 	protected override Size ArrangeOverride(Size finalSize)
